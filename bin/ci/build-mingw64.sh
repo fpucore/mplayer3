@@ -5,7 +5,7 @@ mkdir -p "$prefix_dir"
 ln -snf . "$prefix_dir/usr"
 ln -snf . "$prefix_dir/local"
 
-wget="wget -nc --progress=bar:force"
+wget="wget --progress=bar:force"
 gitclone="git clone --depth=1 --recursive --shallow-submodules"
 
 if [[ -z "$TARGET" || -z "$RUST_TARGET" ]]; then
@@ -109,13 +109,15 @@ function gettar {
     [ -z "$dname" ] && dname="${fname%.tar.*}"
     [ -d "$dname" ] && return 0
     local cachename="$(md5sum <<<"$1" | cut -d " " -f 1)"
-    if [[ -n "$DOWNLOAD_CACHE" && -s "$DOWNLOAD_CACHE/$cachename" ]]; then
+    if [ -s "$fname" ]; then
+        : # exists
+    elif [[ -n "$DOWNLOAD_CACHE" && -s "$DOWNLOAD_CACHE/$cachename" ]]; then
         cp -v "$DOWNLOAD_CACHE/$cachename" "$fname"
         cachename=
     else
-        $wget "$1" -O "$fname"
+        $wget "$1" -O "$fname" || return 1
     fi
-    tar -xaf "$fname"
+    tar -xaf "$fname" || return 1
     if [ ! -d "$dname" ]; then
         echo "Error: expected $fname to extract to $dname but it was not created" >&2
         return 2
@@ -145,8 +147,9 @@ function build_if_missing {
 ## mpv's dependencies
 
 _iconv () {
-    local ver=1.19
-    gettar "https://ftpmirror.gnu.org/gnu/libiconv/libiconv-${ver}.tar.gz"
+    local ver=1.19.1
+    gettar "https://ftpmirror.gnu.org/gnu/libiconv/libiconv-${ver}.tar.gz" || \
+        gettar "https://ftp.gnu.org/pub/gnu/libiconv/libiconv-${ver}.tar.gz"
     builddir libiconv-${ver}
     ../configure --host=$TARGET $at_flags
     makeplusinstall
@@ -187,7 +190,7 @@ _lcms2 () {
 _lcms2_mark=lib/liblcms2.dll.a
 
 _amf_headers () {
-    local ver=1.5.2
+    local ver=1.5.3
     gettar "https://github.com/GPUOpen-LibrariesAndSDKs/AMF/releases/download/v${ver}/AMF-headers-v${ver}.tar.gz" amf-headers-v${ver}
     pushd amf-headers-v${ver}
     mkdir -p "$prefix_dir/include"
@@ -206,7 +209,7 @@ _ffmpeg () {
         --disable-{doc,programs}
         --enable-muxer=spdif --enable-encoder=mjpeg,png --enable-libdav1d
     )
-    pkg-config vulkan && args+=(--enable-vulkan --enable-libshaderc)
+    pkg-config vulkan && args+=(--enable-vulkan)
     ../configure "${args[@]}"
     makeplusinstall
     popd
@@ -273,8 +276,9 @@ _libplacebo () {
 _libplacebo_mark=lib/libplacebo.dll.a
 
 _freetype () {
-    local ver=2.14.3
-    gettar "https://download.savannah.gnu.org/releases/freetype/freetype-${ver}.tar.xz"
+    local ver=2.15.0
+    gettar "https://download.savannah.gnu.org/releases/freetype/freetype-${ver}.tar.xz" || \
+        gettar "https://sourceforge.net/projects/freetype/files/freetype-${ver}.tar.xz"
     builddir freetype-${ver}
     meson setup .. --cross-file "$prefix_dir/crossfile"
     makeplusinstall
@@ -283,7 +287,7 @@ _freetype () {
 _freetype_mark=lib/libfreetype.dll.a
 
 _fribidi () {
-    local ver=1.0.16
+    local ver=1.0.18
     gettar "https://github.com/fribidi/fribidi/releases/download/v${ver}/fribidi-${ver}.tar.xz"
     builddir fribidi-${ver}
     meson setup .. --cross-file "$prefix_dir/crossfile" \
@@ -294,7 +298,7 @@ _fribidi () {
 _fribidi_mark=lib/libfribidi.dll.a
 
 _harfbuzz () {
-    local ver=14.2.0
+    local ver=15.1.0
     gettar "https://github.com/harfbuzz/harfbuzz/releases/download/${ver}/harfbuzz-${ver}.tar.xz"
     builddir harfbuzz-${ver}
     meson setup .. --cross-file "$prefix_dir/crossfile" \
@@ -336,7 +340,7 @@ _subrandr () {
 _subrandr_mark=lib/libsubrandr.dll.a
 
 _curl () {
-    local ver=8.20.0
+    local ver=8.23.0
     gettar "https://curl.se/download/curl-${ver}.tar.xz"
     builddir curl-${ver}
     cmake .. "${cmake_args[@]}" \

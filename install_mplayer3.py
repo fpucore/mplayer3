@@ -72,6 +72,59 @@ MPV3_SRC_PKG    = "mplayer3-bin"
 MPV3_SRC_DIR    = Path(__file__).parent / "bin"
 MPV3_BUILD_DIR  = MPV3_SRC_DIR / "build"
 
+# meson setup flags
+    # mplayer3 is a Wayland-free, Linux-only build
+MESON_SETUP_ARGS = [
+    # Disable Wayland
+    "-Dwayland=disabled",
+    "-Ddmabuf-wayland=disabled",
+    "-Degl-wayland=disabled",
+    "-Dvaapi-wayland=disabled",
+
+    # Disable CUDA
+    "-Dcuda-hwaccel=disabled",
+    "-Dcuda-interop=disabled",
+
+    # Disable Windows
+    "-Dd3d11=disabled",
+    "-Dd3d-hwaccel=disabled",
+    "-Dd3d9-hwaccel=disabled",
+    "-Ddirect3d=disabled",
+    "-Dgl-win32=disabled",
+    "-Dgl-dxinterop=disabled",
+    "-Dgl-dxinterop-d3d9=disabled",
+    "-Degl-angle=disabled",
+    "-Degl-angle-lib=disabled",
+    "-Degl-angle-win32=disabled",
+    "-Dvaapi-win32=disabled",
+    "-Dwasapi=disabled",
+    "-Dwin32-smtc=disabled",
+    "-Dwin32-threads=disabled",
+    "-Duwp=disabled",
+
+    # Disable MacOS
+    "-Dcocoa=disabled",
+    "-Dcoreaudio=disabled",
+    "-Dgl-cocoa=disabled",
+    "-Dvideotoolbox-gl=disabled",
+    "-Dvideotoolbox-pl=disabled",
+    "-Dmacos-cocoa-cb=disabled",
+    "-Dmacos-touchbar=disabled",
+    "-Dmacos-media-player=disabled",
+    "-Dmacos-10-15-4-features=disabled",
+    "-Dmacos-11-features=disabled",
+    "-Dmacos-11-3-features=disabled",
+    "-Dmacos-12-features=disabled",
+    "-Dswift-build=disabled",
+
+    # Disable iOS + Android
+    "-Dios-gl=disabled",
+    "-Dandroid-media-ndk=disabled",
+    "-Daudiotrack=disabled",
+    "-Degl-android=disabled",
+    "-Dopensles=disabled",
+]
+
 # Resolve real user home even when run via sudo
 sudo_user = os.environ.get("SUDO_USER")
 if sudo_user:
@@ -274,22 +327,23 @@ def main():
     print(f"  {APP_NAME} Installer")
     print(f"{'='*52}")
 
-    print("\n[1/7] Pre-install checks...")
+    print("\n[1/8] Pre-install checks...")
     preflight()
 
     # Clean old build
     if MPV3_BUILD_DIR.exists():
-        print(f"\n[2/7] Cleaning previous build: {MPV3_BUILD_DIR}")
+        print(f"\n[2/8] Cleaning previous build: {MPV3_BUILD_DIR}")
         shutil.rmtree(MPV3_BUILD_DIR)
         print(f"[OK] Build directory cleaned.")
 
-    print(f"\n[3/7] Disabling support for Wayland")
-    print(f"[*] Injecting (-Dwayland=disabled) argument during build.")
+    print(f"\n[3/8] Disabling support for Wayland")
+    print(f"[*] Injecting (-Dwayland=disabled -Dcuda-hwaccel=disabled -Dcuda-interop=disabled) arguments during build.")
 
-    print(f"\n[4/7] Configuring mplayer3-bin build (meson setup)...")
-    run_as_user(["meson", "setup", "build", "-Dwayland=disabled"], cwd=MPV3_SRC_DIR, label="SETUP  ")
+    print(f"\n[4/8] Configuring mplayer3-bin build (meson setup)...")
+    run_as_user(["meson", "setup", "build"] + MESON_SETUP_ARGS, 
+        cwd=MPV3_SRC_DIR, label="SETUP  ")
 
-    print(f"\n[5/7] Compiling and installing mplayer3-bin...")
+    print(f"\n[5/8] Compiling and installing mplayer3-bin...")
     run_as_user(["meson", "compile", "-C", "build"], cwd=MPV3_SRC_DIR, label="COMPILE")
     run_as_root(["meson", "install", "-C", "build"], cwd=MPV3_SRC_DIR, label="INSTALL")
     mplayer3_path = shutil.which("mplayer3-bin")
@@ -298,7 +352,7 @@ def main():
     else:
         print(f"  [WARN] mplayer3-bin not found on PATH after install. Check meson install prefix.")
 
-    print(f"\n[6/7] Setting up ~/.config/mplayer3/ ...")
+    print(f"\n[6/8] Setting up ~/.config/mplayer3/ ...")
     CONF_DIR.mkdir(parents=True, exist_ok=True)
     append_if_missing(MPV_CONF_FILE,   MPV_CONF,   MPLAYER3_MARKER)
     write_if_missing(INPUT_CONF_FILE,  INPUT_CONF)
@@ -311,7 +365,7 @@ def main():
             except OSError:
                 pass
 
-    print(f"\n[7/7] Installing {APP_NAME} to {INSTALL_TARGET} ...")    
+    print(f"\n[7/8] Installing {APP_NAME} to {INSTALL_TARGET} ...")    
     shutil.copy2(SOURCE_SCRIPT, INSTALL_TARGET)
     os.chmod(INSTALL_TARGET, 0o755)
     print(f"  [OK] Installed: {INSTALL_TARGET}")

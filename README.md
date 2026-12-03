@@ -3,17 +3,25 @@
 
 # mplayer3
 
-mplayer3 is forked from the [MPlayer](http://www.mplayerhq.hu/) and [mpv](https://mpv.io/) projects.
+**mplayer3** is forked from the [MPlayer](http://www.mplayerhq.hu/) and [mpv](https://mpv.io/) projects.
 
 The project preserves the classic MPlayer command-line interface while running on a modern, properly 
 engineered and maintained playback engine, keeping full hardware acceleration, codec support and 
 MPlayer compatibility.
 
-Released under GNU GPL.
+It is entirely **Wayland-free** and includes targeted enhancements for **XLibre2** and **FFmpeg-next**.
+
+**mplayer3** is released under **GNU GPL**.
 
 ---
 
-## 🆕 What's New in v3.1.0
+### Automated Build Pipeline
+
+mplayer3 is compiled as part of our robust Python build pipeline, including automated dependency detection 
+and complete orchestration of the compile, build and packaging procedures for all of the integrated components.
+
+As long as the required enviornmental conditions are met and dependencies are satisfied, the `INSTALL` package 
+executes the entire automated process with no required input from the user.
 
 ### FFMpeg+GStreamer Integration
 
@@ -31,7 +39,7 @@ experience for local source files, especially large files over slow or network-m
 
 When you play a local source file, mplayer3 does two things simultaneously:
 
-1. **Disk cache** - The source file is silently copied to `~/.cache/mplayer3-disk-cache/` in 
+1. **Disk cache** - The source file is silently copied to `$HOME/.cache/mplayer3-disk-cache/` in 
    the background while playback begins immediately from the source. Once caching is complete, 
    playback seamlessly and invisibly switches to the cached copy. On repeat plays the cached copy
    is used instantly - no wait, no re-caching.
@@ -40,10 +48,10 @@ When you play a local source file, mplayer3 does two things simultaneously:
    disk cache, giving the decoder a fast buffer to work from and eliminating micro-stutters
    during playback.
 
-Together, these two layers mean: **instant start, smooth seeking, stutter-free playback,
-and fast repeat access** regardless of where the source file resides.
+Together, these two layers mean: **instant start, smooth seeking, stutter-free playback, and fast repeat access** 
+regardless of where the source file resides.
 
-> Network streams and URLs bypass the disk cache and play directly through the engine.
+> Network streams and UDIs bypass the disk cache and play directly through the engine.
 > The RAM cache remains active for streams.
 
 **Cache management:**
@@ -100,20 +108,28 @@ and fast repeat access** regardless of where the source file resides.
 
 ### Requirements
 
+- GNU Operating System / H-Linux
+- H-Linux Human Command Layer
+- H-Linux Environment Library
+- `Hash`
 - `Python 3`
 - `meson` and `ninja`
 - A C compiler (e.g. `gcc` or `clang`) and classic build dependencies (ffmpeg 
   dev headers, libplacebo, libass, etc.). The installer does **not** validate 
   these — make sure they are in place before running it.
+- `sh2c`
+- `AfterACE`
+- `xlibre2-xserver` (XLibre2 display server)
+- `ffmpeg-next` (FFmpeg-next)
 
 ### Install
 
 ```bash
-> gh repo clone https://www.github.com/fpucore/mplayer3
+> gh repo clone fpucore/mplayer3
 
 > goto mplayer3
 
-> elevate $here/install_mplayer3.py
+> $here/INSTALL
 ```
 
 This will:
@@ -122,8 +138,8 @@ This will:
   invoking (non-root) user, and install it to `/usr/local/bin/mplayer3`
 - Install `mplayer3` to `/usr/local/bin`
 - Compile and install `mplayer3-ofr` and `mplayer3-gstreamer` binaries to `/usr/local/bin/`
-- Create `~/.config/mplayer3/mplayer3.conf` (or safely append to an existing config)
-- Create `~/.config/mplayer3/input.conf` (if not already present)
+- Create `$HOME/.config/mplayer3/mplayer3.conf` (or safely append to an existing config)
+- Create `$HOME/.config/mplayer3/input.conf` (if not already present)
 
 ---
 
@@ -196,8 +212,8 @@ It exists to give the classic MPlayer command-line interface a long-term home on
 mplayer3 uses a standard configuration:
 
 ```
-~/.config/mplayer3/mplayer3.conf
-~/.config/mplayer3/input.conf
+$HOME/.config/mplayer3/mplayer3.conf
+$HOME/.config/mplayer3/input.conf
 ```
 
 The installer adds a small, tidy config block set, respecting existing user config 
@@ -219,6 +235,8 @@ mplayer3 -fs -ss 90 movie.mkv
 
 - **Chris McGimpsey-Jones** (2026–Present)
 
+---
+
 ## 🙏 Credits & Legacy
 
 - **The mpv project** (2012–Present)
@@ -231,13 +249,13 @@ mplayer3 -fs -ss 90 movie.mkv
 
 ## 🧩 Status
 
-Version 3.1.0 (Stable)
+Version 3.2.0 (Stable)
 
 ---
 
 ## 📜 License
 
-mplayer3 is released under the:
+**mplayer3** is released under the:
 
 **GNU General Public License v2 or later (GPL-2.0-or-later)**
 https://gnu.org/licenses/gpl.html

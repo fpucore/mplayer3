@@ -8,7 +8,7 @@
 
 --[[
 To configure this script use file autoload.conf in directory script-opts (the "script-opts"
-directory must be in the mpv configuration directory, typically ~/.config/mplayer3/).
+directory must be in the mpv configuration directory, typically ~/.config/mpv/).
 
 Option `ignore_patterns` is a comma-separated list of patterns (see lua.org/pil/20.2.html).
 Additionally to the standard lua patterns, you can also escape commas with `%`,
@@ -297,6 +297,7 @@ local function find_and_add_entries()
     end
 
     local path = mp.get_property("path", "")
+
     local dir, filename = utils.split_path(path)
     msg.trace(("dir: %s, filename: %s"):format(dir, filename))
     if o.disabled then
@@ -304,6 +305,11 @@ local function find_and_add_entries()
         return
     elseif #dir == 0 then
         msg.debug("stopping: not a local path")
+        return
+    end
+    local pathinfo = utils.file_info(path)
+    if pathinfo and pathinfo.is_dir then
+        msg.debug("stopping: path is a directory")
         return
     end
 

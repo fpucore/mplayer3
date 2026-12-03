@@ -32,7 +32,7 @@ CACHE_PLAYER_LOCATIONS = [
 
 class MPlayer3:
     def __init__(self):
-        self.version_str = "mplayer3 v3.1.0"
+        self.version_str = "mplayer3 v3.2.0"
         self.mpv_path = shutil.which("mplayer3-bin")
         self.args = sys.argv[1:]
         self.mpv_args = []

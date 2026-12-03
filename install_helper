@@ -14,12 +14,12 @@ newdir-dev $here/mgst
 goto mofr
 
 #compile mofr
-sh2c -f $up/mplayer3-ofr.hash -o $here/mplayer3-ofr.hash.x
+sh2c -r -f $up/mplayer3-ofr.hash -o $here/mplayer3-ofr.hash.x
 
 goto $up/mgst
 
 #compile mgst
-sh2c -f $up/mplayer3-gstreamer.hash -o $here/mplayer3-gstreamer.hash.x
+sh2c -r -f $up/mplayer3-gstreamer.hash -o $here/mplayer3-gstreamer.hash.x
 
 goto $up
 
